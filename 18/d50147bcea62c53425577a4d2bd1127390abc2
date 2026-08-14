@@ -1,0 +1,27 @@
+.air.toml
+  h_57e80a12fc07c7 9
+  s_6be28f5ba97f12::t_0c0b65d1ab5604 1-8,10-20
+Makefile
+  s_6be28f5ba97f12::t_9a5dd8fe98ed61 1,10-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "18d50147bcea62c53425577a4d2bd1127390abc2",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_6be28f5ba97f12": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "9aaa7bef-c7b7-4d3d-b87c-c0969c9d18f6",
+        "model": "mai-code-1.1-flash"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
