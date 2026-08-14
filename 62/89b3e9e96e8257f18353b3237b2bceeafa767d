@@ -1,0 +1,27 @@
+.github/workflows/docker-publish.yml
+  h_57e80a12fc07c7 6
+  s_c7db4bcd01ca79::t_dc1404fd8c9861 1-5,7-55
+internal/mediaorganize/tmdb/client.go
+  h_57e80a12fc07c7 297,300,303-305,310-312,315-323,339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "6289b3e9e96e8257f18353b3237b2bceeafa767d",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_c7db4bcd01ca79": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "f483cad4-93bf-4985-8128-9f2ff84733c8",
+        "model": "mai-code-1.1-flash"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
