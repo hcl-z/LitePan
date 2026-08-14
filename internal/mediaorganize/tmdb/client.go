@@ -35,7 +35,6 @@ type ProxyConfig struct {
 type Client struct {
 	apiKey         string
 	language       string
-	baseURL        string
 	http           *http.Client
 	maxRetries     int
 	retryBaseDelay time.Duration
@@ -76,7 +75,6 @@ func NewClient(opts Options) *Client {
 	return &Client{
 		apiKey:         strings.TrimSpace(opts.APIKey),
 		language:       strings.TrimSpace(opts.Language),
-		baseURL:        resolveAPIBaseURL(),
 		maxRetries:     maxRetries,
 		retryBaseDelay: retryBaseDelay,
 		http: httpx.NewClient(httpx.ClientOptions{
@@ -296,25 +294,34 @@ func (c *Client) get(ctx context.Context, endpoint string, query url.Values) (js
 }
 
 func (c *Client) apiBaseURL() string {
-	if c == nil || strings.TrimSpace(c.baseURL) == "" {
-		return defaultBaseURL
-	}
-	return c.baseURL
+	return resolveAPIBaseURL(false)
 }
 
-func resolveAPIBaseURL() string {
+func resolveAPIBaseURL(image bool) string {
 	raw := strings.TrimRight(strings.TrimSpace(os.Getenv(apiBaseURLEnv)), "/")
 	if raw == "" {
+		if image {
+			return "https://image.tmdb.org/t/p"
+		}
 		return defaultBaseURL
 	}
 	parsed, err := url.Parse(raw)
 	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		if image {
+			return "https://image.tmdb.org/t/p"
+		}
 		return defaultBaseURL
 	}
-	return raw
+	basePath := strings.TrimSuffix(strings.TrimRight(parsed.Path, "/"), "/3")
+	if image {
+		parsed.RawQuery = ""
+		parsed.Fragment = ""
+		parsed.Path = basePath + "/t/p"
+		return strings.TrimRight(parsed.String(), "/")
+	}
+	parsed.Path = basePath + "/3"
+	return strings.TrimRight(parsed.String(), "/")
 }
-
-const imageBaseURL = "https://image.tmdb.org/t/p"
 
 // DownloadImage 下载 TMDB 图片。posterPath 形如 "/abc.jpg"；size 常用 w500 / original。
 func (c *Client) DownloadImage(ctx context.Context, posterPath, size string) ([]byte, error) {
@@ -329,7 +336,7 @@ func (c *Client) DownloadImage(ctx context.Context, posterPath, size string) ([]
 	if size == "" {
 		size = "w500"
 	}
-	endpoint := imageBaseURL + "/" + size + posterPath
+	endpoint := resolveAPIBaseURL(true) + "/" + size + posterPath
 	client := c.http
 	if client == nil {
 		client = http.DefaultClient
