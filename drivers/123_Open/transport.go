@@ -2,7 +2,6 @@ package pan123open
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"strings"
 
@@ -83,21 +82,7 @@ func (d *Driver) rawRequest(ctx context.Context, method, path, token string, par
 	if err != nil {
 		return domain.Wrap(domain.CodeDriverError, err)
 	}
-	if resp.StatusCode == http.StatusUnauthorized {
-		return domain.Errf(domain.CodeAuthExpired)
-	}
-	if resp.StatusCode != http.StatusOK {
-		return domain.Errorf(domain.CodeDriverError, "123 HTTP %d: %s", resp.StatusCode, httpx.Truncate(data, 300))
-	}
-
-	env, err := httpx.ParseDataEnvelope(data, out)
-	if err != nil {
-		return domain.Wrap(domain.CodeDriverError, err)
-	}
-	if env.Code != 0 {
-		return mapAPIError(env.Code, env.Message)
-	}
-	return nil
+	return parseOfflineResponse(resp, data, out, "API")
 }
 
 func mapAPIError(code int, msg string) error {
