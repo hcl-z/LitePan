@@ -1,0 +1,37 @@
+drivers/123_Open/config.go
+  s_bfc879076be564::t_9f517d4aaae0fa 14-16
+drivers/123_Open/offline_download.go
+  s_bfc879076be564::t_bc1b8127fd2b14 37-59
+  s_bfc879076be564::t_663da4a4c9fe2e 69-72,77
+  s_bfc879076be564::t_cd443402e44ee8 19-25
+  s_bfc879076be564::t_3a7016c6d6a170 233-252
+  s_bfc879076be564::t_7a5596ba014f65 12
+  s_bfc879076be564::t_0da601ad61e2ef 266
+  s_bfc879076be564::t_6c678d1a38130f 91-93
+  s_bfc879076be564::t_2349d3d8549806 201-232,253-265,267-343
+drivers/123_Open/transport.go
+  s_bfc879076be564::t_61d4386bc25960 85
+drivers/123_Open/offline_download_test.go
+  s_bfc879076be564::t_a2f079c7b16c20 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "e80c68348e9112e41726baa95cff9bfa72915a94",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_bfc879076be564": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f71a15ac-5bf1-4b1c-958e-21f42c7bb67c",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
