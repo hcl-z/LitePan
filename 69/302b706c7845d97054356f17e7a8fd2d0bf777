@@ -1,0 +1,14 @@
+.gitignore
+  h_57e80a12fc07c7 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "69302b706c7845d97054356f17e7a8fd2d0bf777",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
