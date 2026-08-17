@@ -12,7 +12,7 @@ import (
 
 // ApplyBindingToPlan 用用户选择的 TMDB 影片就地更新当前计划中该组的动作，
 // 不落库、不整树重新生成；重新生成计划时恢复自动识别。
-func (s *Service) ApplyBindingToPlan(ctx context.Context, taskID, groupUID, tmdbID string) (*Plan, error) {
+func (s *Service) ApplyBindingToPlan(ctx context.Context, taskID, groupUID, tmdbID, mediaType string) (*Plan, error) {
 	plan, err := s.loadPlan(taskID)
 	if err != nil {
 		return nil, err
@@ -51,17 +51,27 @@ func (s *Service) ApplyBindingToPlan(ctx context.Context, taskID, groupUID, tmdb
 	if len(indexes) == 0 {
 		return nil, domain.Errorf(domain.CodeValidation, "当前计划中未找到该作品组")
 	}
+	// 优先使用用户所选 TMDB 结果的 media_type，避免与组原始 media_kind 不一致时查错端点。
+	lookupType := strings.ToLower(strings.TrimSpace(mediaType))
+	if lookupType != "movie" && lookupType != "tv" {
+		lookupType = strings.ToLower(strings.TrimSpace(mediaKind))
+	}
+	if lookupType != "movie" && lookupType != "tv" {
+		lookupType = "auto"
+	}
 
-	results, err := s.SearchTMDB(ctx, tmdbID, nil, "", mediaKind)
+	results, err := s.SearchTMDB(ctx, tmdbID, nil, "", lookupType)
 	if err != nil || len(results) == 0 {
+		s.log.Warn("绑定失败：未找到 TMDB 影片", "task_id", taskID, "group_uid", groupUID, "tmdb_id", tmdbID, "lookup_type", lookupType, "err", err)
 		return nil, domain.Errorf(domain.CodeDriverError, "未找到 TMDB 影片 %s", tmdbID)
 	}
 	var raw map[string]any
 	if err := json.Unmarshal(results[0], &raw); err != nil || len(raw) == 0 {
 		return nil, domain.Errorf(domain.CodeDriverError, "TMDB 影片信息解析失败")
 	}
-	id, tTitle, tOriginal, tYear := rules.ExtractTMDBDisplayFields(raw, mediaKind)
+	id, tTitle, tOriginal, tYear := rules.ExtractTMDBDisplayFields(raw, lookupType)
 	if id == "" {
+		s.log.Warn("绑定失败：TMDB 影片信息缺失 id", "task_id", taskID, "group_uid", groupUID, "tmdb_id", tmdbID)
 		return nil, domain.Errorf(domain.CodeDriverError, "TMDB 影片信息缺失")
 	}
 	tmdbID = id

@@ -245,7 +245,7 @@ async function applyMatchBinding() {
   if (!hit) return;
   matchApplying.value = true;
   try {
-    const result = await setMediaOrganizeBinding(planTaskId.value, matchTarget.value.group_uid, hitId(hit));
+    const result = await setMediaOrganizeBinding(planTaskId.value, matchTarget.value.group_uid, hitId(hit), hitMediaType(hit));
     closeMatch();
     if (result.plan) {
       preview.loadPlan(result.plan);

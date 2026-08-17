@@ -297,6 +297,25 @@ func (c *Client) apiBaseURL() string {
 	return resolveAPIBaseURL(false)
 }
 
+// ImageBaseURL 返回 TMDB 图片资源的基础地址（已含 /t/p，并尊重 TMDB_API_BASE_URL 代理配置）。
+// size 形如 "w154"、"w500"、"original"；posterPath 形如 "/abc.jpg"。
+// 返回空串表示无法拼接（posterPath 为空时）。
+func ImageBaseURL(size, posterPath string) string {
+	size = strings.TrimSpace(size)
+	posterPath = strings.TrimSpace(posterPath)
+	if posterPath == "" {
+		return ""
+	}
+	if strings.HasPrefix(posterPath, "http://") || strings.HasPrefix(posterPath, "https://") {
+		return posterPath
+	}
+	if !strings.HasPrefix(posterPath, "/") {
+		posterPath = "/" + posterPath
+	}
+	base := strings.TrimRight(resolveAPIBaseURL(true), "/")
+	return base + "/" + size + posterPath
+}
+
 func resolveAPIBaseURL(image bool) string {
 	raw := strings.TrimRight(strings.TrimSpace(os.Getenv(apiBaseURLEnv)), "/")
 	if raw == "" {

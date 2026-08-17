@@ -101,6 +101,19 @@ func lookupTMDBSearchResults(ctx context.Context, client *tmdb.Client, id, media
 		tagged := injectMediaType([]json.RawMessage{raw}, mt)
 		out = append(out, tagged...)
 	}
+	// 指定类型未命中时，回退尝试另一种类型，避免 media_type 与实际不一致导致 404。
+	if len(out) == 0 && len(types) == 1 {
+		other := "tv"
+		if types[0] == "tv" {
+			other = "movie"
+		}
+		raw, err := client.Lookup(ctx, id, other)
+		if err == nil {
+			out = append(out, injectMediaType([]json.RawMessage{raw}, other)...)
+		} else if lastErr == nil {
+			lastErr = err
+		}
+	}
 	if len(out) == 0 {
 		if lastErr != nil {
 			return nil, lastErr
@@ -108,6 +121,35 @@ func lookupTMDBSearchResults(ctx context.Context, client *tmdb.Client, id, media
 		return nil, domain.Errorf(domain.CodeNotFound, "未找到 TMDB ID %s", id)
 	}
 	return out, nil
+}
+
+// EnrichImagePaths 将搜索结果中的 poster_path / backdrop_path 补全为完整图片 URL，
+// 使其尊重 TMDB_API_BASE_URL 代理配置（前端无需再硬编码 image.tmdb.org）。
+// 仅用于 API 展示层；内部 lookup 等流程仍使用原始相对路径。
+func EnrichImagePaths(results []json.RawMessage, size string) []json.RawMessage {
+	if len(results) == 0 {
+		return results
+	}
+	out := make([]json.RawMessage, 0, len(results))
+	for _, raw := range results {
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
+			out = append(out, raw)
+			continue
+		}
+		if p := tmdb.ImageBaseURL(size, stringFromAny(m["poster_path"])); p != "" {
+			m["poster_path"] = p
+		}
+		if b := tmdb.ImageBaseURL(size, stringFromAny(m["backdrop_path"])); b != "" {
+			m["backdrop_path"] = b
+		}
+		if n, err := json.Marshal(m); err == nil {
+			out = append(out, n)
+		} else {
+			out = append(out, raw)
+		}
+	}
+	return out
 }
 
 func injectMediaType(results []json.RawMessage, mediaType string) []json.RawMessage {
