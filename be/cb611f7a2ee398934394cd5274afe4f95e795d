@@ -1,0 +1,60 @@
+internal/mediaorganize/service_binding.go
+  s_4b4022005fa9e1::t_ec5e6c163c7cfd 15,54-61,63,72
+  s_4b4022005fa9e1::t_121f0895298848 65,74
+CLAUDE.md
+  s_bfc879076be564::t_c67512770ca0d8 1-13
+web/src/api/mediaOrganize.ts
+  s_4b4022005fa9e1::t_18c273c9fdbb9c 214,217
+internal/mediaorganize/tmdb/client.go
+  s_4b4022005fa9e1::t_41473f82dbc0a9 300-308,310-318
+  s_4b4022005fa9e1::t_f85cef7abf288b 309
+docs/agents/issue-tracker.md
+  s_bfc879076be564::t_c2d3262d74f98d 1-30
+docs/agents/triage-labels.md
+  s_bfc879076be564::t_c2d3262d74f98d 1-15
+docs/agents/123pan-magnet-offline-research.md
+  s_bfc879076be564::t_199383393b9b20 1-180
+internal/api/media_organize.go
+  s_4b4022005fa9e1::t_dad31c3f89e41f 432-434
+  s_4b4022005fa9e1::t_a38d1eb8540098 427
+  s_4b4022005fa9e1::t_b8c7ad451f224e 454,459
+tmp/build-errors.log
+  ai_agent 1
+docs/agents/domain.md
+  s_bfc879076be564::t_c2d3262d74f98d 1-51
+web/src/components/admin/MediaOrganizePanel.vue
+  s_4b4022005fa9e1::t_93a4ea6521eb9d 248
+internal/mediaorganize/tmdb_search.go
+  s_4b4022005fa9e1::t_ebbe26429c9f49 126-139,141-142,144-154
+  s_4b4022005fa9e1::t_fda065d05dbf1a 140,143
+  s_4b4022005fa9e1::t_e7c2f08b5052c4 104-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "becb611f7a2ee398934394cd5274afe4f95e795d",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_4b4022005fa9e1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "faa8c05b-133a-4fa6-80ae-fb3ce3e3f789",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    },
+    "s_bfc879076be564": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f71a15ac-5bf1-4b1c-958e-21f42c7bb67c",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
