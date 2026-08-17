@@ -1,0 +1,29 @@
+drivers/123_Open/offline_download_test.go
+  s_bfc879076be564::t_22a9910ad1e76a 70-92
+drivers/123_Open/offline_download.go
+  s_bfc879076be564::t_9c8a2eba803dd6 22-24
+  s_bfc879076be564::t_973533de3745ce 294-296,338-339,341-345,347-348,352-372
+  s_bfc879076be564::t_656f14d1cae95f 42,50-52,61-62,64-69
+  s_bfc879076be564::t_23c3f0da15c43f 273-274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "129850a3f3d82812eac2916d141e5f1b066e5207",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_bfc879076be564": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f71a15ac-5bf1-4b1c-958e-21f42c7bb67c",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
