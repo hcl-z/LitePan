@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
-FROM node:20-bookworm-slim AS web
+# web 阶段固定在构建宿主架构（原生 amd64）跑，避免在 QEMU 模拟 arm64 下执行
+# npm ci / npm run build。产物是平台无关的 JS/CSS/HTML，跨架构复用一份即可。
+FROM --platform=$BUILDPLATFORM node:20-bookworm-slim AS web
 
 WORKDIR /src/web
 
@@ -12,7 +14,9 @@ COPY web/ ./
 RUN npm run build
 
 
-FROM golang:1.26.4-bookworm AS build
+# build 阶段同样固定在构建宿主架构跑，通过 GOOS/GOARCH 交叉编译出目标平台二进制。
+# CGO_ENABLED=0 纯 Go，交叉编译与原生编译产物等价；省去 QEMU 模拟下缓慢的 go build。
+FROM --platform=$BUILDPLATFORM golang:1.26.4-bookworm AS build
 
 WORKDIR /src
 
@@ -21,6 +25,9 @@ ENV GOTOOLCHAIN=local \
     CGO_ENABLED=0 \
     GOPROXY=https://goproxy.cn,direct
 ARG BUILD_TAGS=fuse
+# 交叉编译：TARGETOS/TARGETARCH 由 Buildx 按 --platform 注入，决定生成目标架构
+ARG TARGETOS TARGETARCH
+ENV GOOS=${TARGETOS} GOARCH=${TARGETARCH}
 
 COPY go.mod go.sum ./
 RUN go mod download
