@@ -1,0 +1,26 @@
+drivers/123_Open/offline_download.go
+  s_bfc879076be564::t_57e72c9d7df478 42
+drivers/123_Open/transport.go
+  s_bfc879076be564::t_57e72c9d7df478 5,86-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "8ef6139a685236da482dd0480b16ae851b7cf75b",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_bfc879076be564": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f71a15ac-5bf1-4b1c-958e-21f42c7bb67c",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
