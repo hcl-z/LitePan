@@ -1,0 +1,26 @@
+.github/workflows/docker-publish.yml
+  h_57e80a12fc07c7 6
+Dockerfile
+  s_ecfb745c65c3fb::t_6ca266ff05b4a1 3-5,17-19,28-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "767358aea4d3763544477bec62e0002435b80267",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_ecfb745c65c3fb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3b315cf-372a-4391-a45b-33b4467927a3",
+        "model": "ep-bpcl3tow"
+      },
+      "human_author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
