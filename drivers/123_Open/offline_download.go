@@ -19,7 +19,9 @@ const (
 
 	// B 端（网页）未公开接口 host，用于磁力原生离线下载。
 	// resolve/submit 不在官方 Open API 文档内，复用同一个 access_token。
-	bWebBase               = "https://www.123pan.com/b/api"
+	// 注：旧域名 www.123pan.com/b/api 已失效（2026-08 起返回 SPA 404），
+	// 现迁移到 api.123278.com/b/api。
+	bWebBase               = "https://api.123278.com/b/api"
 	pathMagnetResolve      = "/v2/offline_download/task/resolve"
 	pathMagnetSubmit       = "/v2/offline_download/task/submit"
 	bWebUserAgent          = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -37,6 +39,7 @@ type offlineDownloadProcessResp struct {
 // --- 磁力原生离线下载（B 端未公开接口） ---
 
 // magnetResolveResp 是 /task/resolve 的返回，解析磁力得到 resource 列表。
+// 每条 resource 的 result==0 表示解析成功；err_code 非零时见 magnetResolveErrMsg。
 type magnetResolveResp struct {
 	List []magnetResource `json:"list"`
 }
@@ -44,6 +47,9 @@ type magnetResolveResp struct {
 type magnetResource struct {
 	// ResourceID 是 submit 时引用的资源 ID（123 返回字段名为 id）。
 	ResourceID jsonNumber `json:"id"`
+	Result     int        `json:"result"`
+	ErrCode    int        `json:"err_code"`
+	ErrMsg     string     `json:"err_msg"`
 	Files      []magnetFile `json:"files"`
 }
 
@@ -52,9 +58,15 @@ type magnetFile struct {
 	FileID jsonNumber `json:"id"`
 }
 
-// magnetSubmitResp 是 /task/submit 的返回。task_id 可被官方 /process 查询（待自测确认）。
+// magnetSubmitResp 是 /task/submit 的返回。
+// task_id 在 data.task_list[0].task_id，可被官方 /api/v1/offline/download/process 查询。
 type magnetSubmitResp struct {
-	TaskID jsonNumber `json:"task_id"`
+	TaskList []magnetSubmitTask `json:"task_list"`
+}
+
+type magnetSubmitTask struct {
+	TaskID  jsonNumber `json:"task_id"`
+	Result  int        `json:"result"`
 }
 
 // jsonNumber 同时兼容 123 偶尔返回的数字或数字字符串。
@@ -258,6 +270,8 @@ func (d *Driver) bWebRequest(ctx context.Context, method, path, token string, bo
 	httpx.SetHeaders(req, map[string]string{
 		"User-Agent":    bWebUserAgent,
 		"Authorization": "Bearer " + token,
+		"platform":      "web",
+		"app-version":   "3",
 	})
 	resp, data, err := httpx.Execute(d.client, req, httpx.DefaultReadLimit)
 	if err != nil {
@@ -277,6 +291,9 @@ func (d *Driver) addMagnetOffline(ctx context.Context, magnetURL string, req dri
 		return nil, domain.Errorf(domain.CodeDriverError, "123 磁力离线解析未返回资源")
 	}
 	resource := resolved.List[0]
+	if resource.Result != 0 {
+		return nil, domain.Errorf(domain.CodeDriverError, "123 磁力离线解析失败：%s", magnetResolveErrMsg(resource.ErrCode, resource.ErrMsg))
+	}
 	resourceID := strings.TrimSpace(string(resource.ResourceID))
 	if resourceID == "" {
 		return nil, domain.Errorf(domain.CodeDriverError, "123 磁力离线解析缺少 resource_id")
@@ -312,21 +329,47 @@ func (d *Driver) addMagnetOffline(ctx context.Context, magnetURL string, req dri
 		return nil, err
 	}
 
-	taskID := strings.TrimSpace(string(submitted.TaskID))
 	result := driver.OfflineAddResult{
 		Source:  magnetURL,
 		Name:    strings.TrimSpace(req.FileName),
 		Success: true,
 		Message: "已提交到 123 云盘磁力离线",
 	}
-	if taskID != "" && taskID != "0" {
-		// task_id 若可被官方 /process 查询，则复用现有刷新逻辑（待自测确认）。
-		result.ProviderTaskID = taskID
-	} else {
-		// 无可追踪 task_id 时标记为已提交，进度不可追踪。
+	if len(submitted.TaskList) == 0 {
+		// 提交成功但无 task_id：标记已提交，进度不可追踪。
 		result.Message = "已提交到 123 云盘磁力离线（进度不可追踪）"
+		return []driver.OfflineAddResult{result}, nil
 	}
+	task := submitted.TaskList[0]
+	if task.Result != 0 {
+		return nil, domain.Errorf(domain.CodeDriverError, "123 磁力离线提交失败：result=%d", task.Result)
+	}
+	// task_id 可被官方 /api/v1/offline/download/process 查询，复用现有刷新逻辑。
+	result.ProviderTaskID = strings.TrimSpace(string(task.TaskID))
 	return []driver.OfflineAddResult{result}, nil
+}
+
+// magnetResolveErrMsg 把 resolve 的 err_code 映射成可读文案。
+func magnetResolveErrMsg(code int, raw string) string {
+	switch code {
+	case 0:
+		return ""
+	case 1:
+		return "链接无法访问或不支持"
+	case 2:
+		return "链接已失效"
+	case 3:
+		return "服务繁忙（限流），请稍后重试"
+	case 4:
+		return "链接格式错误"
+	case 5:
+		return "链接已存在离线任务"
+	default:
+		if raw != "" {
+			return raw
+		}
+		return "未知错误[" + strconv.Itoa(code) + "]"
+	}
 }
 
 // magnetUploadDir 把 ParentID 归一化为 submit 需要的目录 ID（int）。

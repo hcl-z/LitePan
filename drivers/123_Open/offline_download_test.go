@@ -67,6 +67,29 @@ func TestMagnetUploadDir(t *testing.T) {
 // 确保 OfflineAddResult 的导出字段被 driver 包约束（编译期回归）。
 var _ = driver.OfflineAddResult{}
 
+func TestMagnetResolveErrMsg(t *testing.T) {
+	cases := map[int]string{
+		0: "",
+		1: "链接无法访问或不支持",
+		2: "链接已失效",
+		3: "服务繁忙（限流），请稍后重试",
+		4: "链接格式错误",
+		5: "链接已存在离线任务",
+	}
+	for code, want := range cases {
+		if got := magnetResolveErrMsg(code, ""); got != want {
+			t.Errorf("magnetResolveErrMsg(%d) = %q, want %q", code, got, want)
+		}
+	}
+	// 未知码回退到原始 msg。
+	if got := magnetResolveErrMsg(999, "奇怪错误"); got != "奇怪错误" {
+		t.Errorf("未知码回退 raw 失败: %q", got)
+	}
+	if got := magnetResolveErrMsg(999, ""); got == "" {
+		t.Errorf("未知码无 raw 时应给占位，got 空")
+	}
+}
+
 func contains(s []string, v string) bool {
 	for _, x := range s {
 		if x == v {
