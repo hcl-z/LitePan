@@ -1,0 +1,14 @@
+.github/workflows/docker-publish.yml
+  h_57e80a12fc07c7 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.40-trip",
+  "base_commit_sha": "923a9c6e734e3a70a4275cd3eff993f68b5d3a96",
+  "prompts": {},
+  "humans": {
+    "h_57e80a12fc07c7": {
+      "author": "hcl-z <1401859664@qq.com>"
+    }
+  }
+}
